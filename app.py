@@ -247,8 +247,9 @@ if st.button("🚀 เริ่มการคัดกรองด้วย Opt
         top_hit = df_res.iloc[0]
         m1, m2, m3 = st.columns(3)
         m1.metric("🏆 สารตัวเต็งอันดับ 1 (Top Hit)", top_hit["Compound Name"])
-        m2.metric("✨ Quantum Similarity Score", f"{top_hit["Quantum Similarity"]:.4f}")
-        m3.metric("⚡ Est. Binding Energy", f"{top_hit["Est. Docking (kcal/mol)"]} kcal/mol")
+        m2.metric("✨ Quantum Similarity Score", f"{top_hit['Quantum Similarity']:.4f}")
+        m3.metric("⚡ Est. Binding Energy", f"{top_hit['Est. Docking (kcal/mol)']} kcal/mol")
+    
 
         tab1, tab2, tab3, tab4 = st.tabs([
             "📊 กราฟเปรียบเทียบ Quantum vs Classical",
@@ -281,12 +282,14 @@ if st.button("🚀 เริ่มการคัดกรองด้วย Opt
                     img = render_mol_image(row["SMILES"], size=(300, 220))
                     if img:
                         st.image(img)
-                    st.markdown(f"**อันดับ {idx+1}: {row["Compound Name"]}$**")
-                    st.write(f"- Quantum Score: `{row["Quantum Similarity"]}`")
-                    st.write(f"- Docking Energy: `{row["Est. Docking (kcal/mol)"]} kcal/mol`")
+                    st.markdown(f"**อันดับ {idx+1}: {row['Compound Name']}**")
+                    st.write(f"- Quantum Score: `{row['Quantum Similarity']}`")
+                    st.write(f"- Docking Energy: `{row['Est. Docking (kcal/mol)']} kcal/mol`")
+                    
+                    
 
         with tab3:
-            st.subheader(f"การจำลองระดับพลังงานการจับตัวด้วย VQE: {top_hit["Compound Name"]}")
+            st.subheader(f"การจำลองระดับพลังงานการจับตัวด้วย VQE: {top_hit['Compound Name']}")
             vqe_hist = run_vqe_binding_refinement(top_hit["Quantum Similarity"])
             fig_vqe, ax_vqe = plt.subplots(figsize=(9, 4))
             ax_vqe.plot(vqe_hist, marker="o", color="#27ae60", linewidth=2, label="Photonic VQE Energy Convergence")
