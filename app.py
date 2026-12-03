@@ -95,7 +95,8 @@ def run_screening(ref_smiles, candidates_df, engine_choice, cloud_token=""):
 
         # 2. Optical Quantum Similarity (Perceval Kernel)
         angles_cand = smiles_to_quantum_angles(smiles)
-        u_cand_dagger = build_photonic_feature_circuit(angles_cand).inverse()
+        u_cand_dagger = build_photonic_feature_circuit(angles_cand)
+        u_cand_dagger.inverse()
         kernel_circuit = pcvl.Circuit(4) // u_ref // u_cand_dagger
         
         
