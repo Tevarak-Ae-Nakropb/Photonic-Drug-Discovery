@@ -97,6 +97,8 @@ def run_screening(ref_smiles, candidates_df, engine_choice, cloud_token=""):
         angles_cand = smiles_to_quantum_angles(smiles)
         u_cand_dagger = build_photonic_feature_circuit(angles_cand).inverse()
         kernel_circuit = pcvl.Circuit(4) // u_ref // u_cand_dagger
+        
+        
 
         if engine_choice == "Quandela Cloud (sim:altair)" and cloud_token:
             proc = pcvl.RemoteProcessor("sim:altair", token=cloud_token)
