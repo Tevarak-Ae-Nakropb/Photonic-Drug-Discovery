@@ -1,0 +1,9 @@
+#ไฟล์ที่ 1: requirements.txt
+streamlit>=1.38.0
+perceval-quandela
+rdkit
+pandas
+numpy
+matplotlib
+scipy
+pillow
