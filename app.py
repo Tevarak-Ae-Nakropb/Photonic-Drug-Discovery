@@ -12,7 +12,7 @@ import perceval as pcvl
 from perceval.algorithm import Sampler
 
 st.set_page_config(
-    page_title="Photonic Quantum Drug Discovery MVP",
+    page_title="Photonics Quantum Drug Discovery MVP",
     page_icon="🧬",
     layout="wide"
 )
@@ -25,7 +25,7 @@ def check_login():
         st.session_state.authenticated = False
 
     if not st.session_state.authenticated:
-        st.title("🔐 Photonic Quantum AI — Enterprise Portal")
+        st.title("🔐 Photonics Quantum AI — Enterprise Portal")
         st.markdown("กรุณากรอกรหัสเข้าใช้งานสำหรับทดสอบระบบคัดกรองสารตั้งต้นยา (Demo Access)")
         col1, _ = st.columns([1, 2])
         with col1:
@@ -95,7 +95,7 @@ def smiles_to_quantum_angles(smiles):
     hbd = Descriptors.NumHDonors(mol) / 5.0
     return np.clip([mw, logp, tpsa, hbd], 0, 1) * np.pi
 
-def build_photonic_feature_circuit(angles):
+def build_photonics_feature_circuit(angles):
     return (pcvl.Circuit(4)
             // pcvl.BS.H() // (2, pcvl.BS.H())
             // (0, pcvl.PS(float(angles[0])))
@@ -119,7 +119,7 @@ def run_screening(ref_smiles, candidates_df, engine_choice, cloud_token=""):
 
     ref_fp = AllChem.GetMorganFingerprintAsBitVect(ref_mol, 2, nBits=1024)
     angles_ref = smiles_to_quantum_angles(ref_smiles)
-    u_ref = build_photonic_feature_circuit(angles_ref)
+    u_ref = build_photonics_feature_circuit(angles_ref)
     input_state = pcvl.BasicState([1, 0, 1, 0])
 
     results = []
@@ -136,7 +136,7 @@ def run_screening(ref_smiles, candidates_df, engine_choice, cloud_token=""):
 
         # 2. Optical Quantum Similarity (Perceval Kernel)
         angles_cand = smiles_to_quantum_angles(smiles)
-        u_cand_dagger = build_photonic_feature_circuit(angles_cand)
+        u_cand_dagger = build_photonics_feature_circuit(angles_cand)
         u_cand_dagger.inverse()
         kernel_circuit = pcvl.Circuit(4) // u_ref // u_cand_dagger
 
@@ -207,7 +207,7 @@ def run_vqe_binding_refinement(q_sim_score):
 # ==============================================================================
 # ส่วนที่ 4: ส่วนติดต่อผู้ใช้ (Frontend UI)
 # ==============================================================================
-st.title("🧬 Photonic Quantum Drug Discovery Platform")
+st.title("🧬 Photonics Quantum Drug Discovery Platform")
 st.markdown("**แพลตฟอร์มคัดกรองสารตั้งต้นยาใหม่ด้วยวงจรประมวลผลแสงเชิงควอนตัม (Optical Quantum Kernel & VQE)**")
 st.divider()
 
@@ -217,7 +217,7 @@ with st.sidebar:
         "เลือกหน่วยประมวลผล:",
         [
             "Local SLOS Simulator (อุดมคติ / รวดเร็ว)",
-            "Photonic Chip Noisy Profile (จำลองสัญญาณรบกวน)",
+            "Photonics Chip Noisy Profile (จำลองสัญญาณรบกวน)",
             "Quandela Cloud (sim:altair)"
         ]
     )
@@ -300,7 +300,7 @@ if st.button("🚀 เริ่มการคัดกรองด้วย Opt
             x = np.arange(len(df_res))
             width = 0.35
             ax.bar(x - width/2, df_res["Classical Tanimoto"], width, label="Classical AI (Tanimoto)", color="#95a5a6")
-            ax.bar(x + width/2, df_res["Quantum Similarity"], width, label="Photonic Quantum Kernel (Perceval)", color="#0066cc")
+            ax.bar(x + width/2, df_res["Quantum Similarity"], width, label="Photonics Quantum Kernel (Perceval)", color="#0066cc")
             ax.set_ylabel("Similarity Score (0 - 1)")
             ax.set_title(f"Quantum vs Classical Screening Benchmark ({ref_name})")
             ax.set_xticks(x)
@@ -327,7 +327,7 @@ if st.button("🚀 เริ่มการคัดกรองด้วย Opt
             st.subheader(f"การจำลองระดับพลังงานการจับตัวด้วย VQE: {top_hit['Compound Name']}")
             vqe_hist = run_vqe_binding_refinement(top_hit["Quantum Similarity"])
             fig_vqe, ax_vqe = plt.subplots(figsize=(9, 4))
-            ax_vqe.plot(vqe_hist, marker="o", color="#27ae60", linewidth=2, label="Photonic VQE Energy Convergence")
+            ax_vqe.plot(vqe_hist, marker="o", color="#27ae60", linewidth=2, label="Photonics VQE Energy Convergence")
             ax_vqe.axhline(min(vqe_hist), color="#e74c3c", linestyle="--", label=f"Ground State Binding ({min(vqe_hist):.2f} kcal/mol)")
             ax_vqe.set_xlabel("Optimization Iteration")
             ax_vqe.set_ylabel("Binding Energy (kcal/mol)")
