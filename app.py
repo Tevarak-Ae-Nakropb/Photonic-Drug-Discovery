@@ -1,4 +1,4 @@
-#ไฟล์ที่ 2: app.py (โค้ดหน้าเว็บ MVP พร้อมโชว์ลูกค้า)
+#ไฟล์ที่ 2: app.py (โค้ดหน้าเว็บ MVP ฉบับสมบูรณ์พร้อมฐานข้อมูลโรคเป้าหมายที่เพิ่มเข้ามาใหม่)
 
 import time
 import streamlit as st
@@ -41,7 +41,48 @@ def check_login():
 check_login()
 
 # ==============================================================================
-# ส่วนที่ 2: ฟังก์ชันประมวลผลเคมีโมเลกุลและวงจรแสง Perceval
+# ส่วนที่ 2: ฐานข้อมูลกลุ่มเป้าหมายโรคและโมเลกุลยาอ้างอิง (Reference Leads)
+# ==============================================================================
+DISEASE_TARGETS_DB = {
+    "ต้านการอักเสบ (COX-2 / Aspirin Analog)": {
+        "drug_name": "Aspirin (Reference Lead)",
+        "smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
+        "target_protein": "COX-2 Enzyme (ลดการอักเสบและปวด)"
+    },
+    "ต้านไวรัส (RdRp / Favipiravir Analog)": {
+        "drug_name": "Favipiravir (Reference Lead)",
+        "smiles": "C1=C(N=C(C(=O)N1)C(=O)N)F",
+        "target_protein": "RNA-dependent RNA Polymerase (ยับยั้งการแบ่งตัวไวรัส)"
+    },
+    "เบาหวานชนิดที่ 2 (DPP-4 / Sitagliptin Analog)": {
+        "drug_name": "Sitagliptin (Reference Lead)",
+        "smiles": "C1CN2C(=NN=C2C(F)(F)F)CN1C(=O)CC(CC3=CC(=C(C=C3F)F)F)N",
+        "target_protein": "DPP-4 Enzyme (ควบคุมระดับน้ำตาลในเลือด)"
+    },
+    "มะเร็งปอด/เต้านม (EGFR / Gefitinib Analog)": {
+        "drug_name": "Gefitinib (Reference Lead)",
+        "smiles": "COC1=C(C=C2C(=C1)N=CN=C2NC3=CC(=C(C=C3)F)Cl)OCCCN4CCOCC4",
+        "target_protein": "EGFR Tyrosine Kinase (ยับยั้งการเติบโตของเซลล์มะเร็ง)"
+    },
+    "ลดไขมันและโรคหัวใจ (HMG-CoA / Atorvastatin Analog)": {
+        "drug_name": "Atorvastatin (Reference Lead)",
+        "smiles": "CC(C)C1=C(C(=C(N1CCC(CC(CC(=O)O)O)O)C2=CC=C(C=C2)F)C3=CC=CC=C3)C(=O)NC4=CC=CC=C4",
+        "target_protein": "HMG-CoA Reductase (ยับยั้งการสร้างคอเลสเตอรอลในตับ)"
+    },
+    "อัลไซเมอร์/ความจำเสื่อม (AChE / Donepezil Analog)": {
+        "drug_name": "Donepezil (Reference Lead)",
+        "smiles": "COC1=C(C=C2C(=C1)CC(C2=O)CC3CCN(CC3)CC4=CC=CC=C4)OC",
+        "target_protein": "Acetylcholinesterase (เพิ่มสารสื่อประสาทในสมอง)"
+    },
+    "กำหนดโครงสร้าง SMILES เอง (Custom Target)": {
+        "drug_name": "Custom Reference Lead",
+        "smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
+        "target_protein": "Custom Protein Target"
+    }
+}
+
+# ==============================================================================
+# ส่วนที่ 3: ฟังก์ชันประมวลผลเคมีโมเลกุลและวงจรแสง Perceval
 # ==============================================================================
 @st.cache_data
 def smiles_to_quantum_angles(smiles):
@@ -98,8 +139,6 @@ def run_screening(ref_smiles, candidates_df, engine_choice, cloud_token=""):
         u_cand_dagger = build_photonic_feature_circuit(angles_cand)
         u_cand_dagger.inverse()
         kernel_circuit = pcvl.Circuit(4) // u_ref // u_cand_dagger
-        
-        
 
         if engine_choice == "Quandela Cloud (sim:altair)" and cloud_token:
             proc = pcvl.RemoteProcessor("sim:altair", token=cloud_token)
@@ -166,7 +205,7 @@ def run_vqe_binding_refinement(q_sim_score):
     return history
 
 # ==============================================================================
-# ส่วนที่ 3: ส่วนติดต่อผู้ใช้ (Frontend UI)
+# ส่วนที่ 4: ส่วนติดต่อผู้ใช้ (Frontend UI)
 # ==============================================================================
 st.title("🧬 Photonic Quantum Drug Discovery Platform")
 st.markdown("**แพลตฟอร์มคัดกรองสารตั้งต้นยาใหม่ด้วยวงจรประมวลผลแสงเชิงควอนตัม (Optical Quantum Kernel & VQE)**")
@@ -187,28 +226,22 @@ with st.sidebar:
         cloud_token = st.text_input("ใส่ QUANDELA_TOKEN:", type="password")
 
     st.markdown("---")
-    st.subheader("🧪 เลือกโจทย์วิจัยต้นแบบ")
-    preset = st.selectbox(
-        "กลุ่มโรคเป้าหมาย:",
-        [
-            "ต้านการอักเสบ (Aspirin Analog)",
-            "ต้านไวรัส (Favipiravir Analog)",
-            "กำหนดโครงสร้าง SMILES เอง"
-        ]
+    st.header("🎯 เลือกกลุ่มโรคเป้าหมาย (Target Disease)")
+    selected_disease = st.selectbox(
+        "กลุ่มเป้าหมายโรค:",
+        list(DISEASE_TARGETS_DB.keys()),
+        index=0
     )
+    target_info = DISEASE_TARGETS_DB[selected_disease]
+    st.info(f"**โปรตีนเป้าหมาย:**\n{target_info['target_protein']}")
+
     if st.button("ออกจากระบบ"):
         st.session_state.authenticated = False
         st.rerun()
 
-if preset == "ต้านการอักเสบ (Aspirin Analog)":
-    default_ref_name = "Aspirin (Reference Lead)"
-    default_ref_smiles = "CC(=O)OC1=CC=CC=C1C(=O)O"
-elif preset == "ต้านไวรัส (Favipiravir Analog)":
-    default_ref_name = "Favipiravir (Antiviral Lead)"
-    default_ref_smiles = "C1=C(N=C(C(=O)N1)C(=O)N)F"
-else:
-    default_ref_name = "Custom Lead Compound"
-    default_ref_smiles = "CC(=O)OC1=CC=CC=C1C(=O)O"
+# กำหนดค่าโมเลกุลยาอ้างอิงดั้งเดิมจากการเลือกในดรอปดาวน์
+default_ref_name = target_info["drug_name"]
+default_ref_smiles = target_info["smiles"] if target_info["smiles"] else "CC(=O)OC1=CC=CC=C1C(=O)O"
 
 col1, col2 = st.columns([1, 1.6])
 
@@ -219,6 +252,8 @@ with col1:
     ref_img = render_mol_image(ref_smiles)
     if ref_img:
         st.image(ref_img, caption=f"โครงสร้าง 2D: {ref_name}")
+    else:
+        st.error("รูปแบบ SMILES ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง")
 
 with col2:
     st.subheader("2. คลังสารผู้ท้าชิง (Candidate Library)")
@@ -252,7 +287,6 @@ if st.button("🚀 เริ่มการคัดกรองด้วย Opt
         m1.metric("🏆 สารตัวเต็งอันดับ 1 (Top Hit)", top_hit["Compound Name"])
         m2.metric("✨ Quantum Similarity Score", f"{top_hit['Quantum Similarity']:.4f}")
         m3.metric("⚡ Est. Binding Energy", f"{top_hit['Est. Docking (kcal/mol)']} kcal/mol")
-    
 
         tab1, tab2, tab3, tab4 = st.tabs([
             "📊 กราฟเปรียบเทียบ Quantum vs Classical",
@@ -288,8 +322,6 @@ if st.button("🚀 เริ่มการคัดกรองด้วย Opt
                     st.markdown(f"**อันดับ {idx+1}: {row['Compound Name']}**")
                     st.write(f"- Quantum Score: `{row['Quantum Similarity']}`")
                     st.write(f"- Docking Energy: `{row['Est. Docking (kcal/mol)']} kcal/mol`")
-                    
-                    
 
         with tab3:
             st.subheader(f"การจำลองระดับพลังงานการจับตัวด้วย VQE: {top_hit['Compound Name']}")
